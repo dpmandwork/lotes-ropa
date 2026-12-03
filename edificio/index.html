@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DAVESTUDIO">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../iconos/edificio-192.png">
+<link rel="apple-touch-icon" href="../iconos/edificio-180.png">
+<style>
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;background:#0b1020;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}
+.enClaude{float:right;text-decoration:none}
+#candado{position:fixed;inset:0;z-index:99;background:#0b1020;color:#eef2ff;display:flex;align-items:center;justify-content:center;padding:24px;font-family:Inter,system-ui,sans-serif}
+#candado form{width:100%;max-width:320px;text-align:center}
+#candado h1{font:800 26px/1.1 Archivo,system-ui,sans-serif;margin:0 0 6px;letter-spacing:-.01em}
+#candado p{color:#9aa7c7;margin:0 0 22px}
+#candado input{width:100%;box-sizing:border-box;font:600 28px system-ui;letter-spacing:.4em;text-align:center;padding:14px;border-radius:12px;border:1px solid #2f7bff66;background:#121a33;color:#fff}
+#candado button{margin-top:14px;width:100%;padding:14px;border:0;border-radius:12px;background:#2f7bff;color:#fff;font:600 16px system-ui}
+#candado .err{color:#ff8a75;min-height:1.4em;margin:10px 0 0}
+</style>
+<script>
+const PIN_HASH='';
+</script>
+</head>
+<body>
+<div id="candado" hidden><form id="fCandado"><h1>EDIFICIO<br>DAVESTUDIO</h1><p>Solo para David. Escribe tu PIN.</p>
+<input id="pin" type="password" inputmode="numeric" autocomplete="current-password" aria-label="PIN" maxlength="12">
+<button type="submit">Entrar</button><p class="err" id="pinErr" role="alert"></p></form></div>
+<script>
+(function(){
+ const ok=()=>{try{return localStorage.getItem('davestudio_ok')===PIN_HASH}catch(e){return false}};
+ const c=document.getElementById('candado');
+ if(!PIN_HASH||ok())return;
+ c.hidden=false;
+ const inp=document.getElementById('pin');setTimeout(()=>inp.focus(),50);
+ document.getElementById('fCandado').onsubmit=async e=>{
+  e.preventDefault();
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('davestudio:'+inp.value));
+  const h=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+  if(h===PIN_HASH){try{localStorage.setItem('davestudio_ok',h)}catch(e){}c.hidden=true;}
+  else{document.getElementById('pinErr').textContent='PIN incorrecto.';inp.value='';}
+ };
+})();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}));
+</script>
+<title>Edificio DAVESTUDIO</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday
+   IDEA maqueta de arquitecto: un edificio real de noche que se gira con el dedo
+   PICTURE la escena 3D a pantalla completa, cada planta iluminada según su estado
+   COLOUR cielo nocturno azul, cristal, luz amarilla en ventanas, verde/naranja/gris por estado
+   TYPE Archivo + Inter
+   LAYOUT escena a toda la pantalla; panel lateral con plantas a la derecha en portátil, abajo en móvil */
+:root{color-scheme:dark;--ink:#eef2f8;--soft:#a9b6c9;--panel:rgba(14,22,36,.86);--edge:rgba(255,255,255,.12);--ok:#2fbf71;--todo:#ff8a3d;--idea:#8fa3c0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#0b1030;color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+#scene{position:fixed;inset:0}
+#scene canvas{display:block;width:100%;height:100%;touch-action:none}
+.top{position:fixed;left:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 54px) max(16px,env(safe-area-inset-right,0px)) 0 calc(max(16px,env(safe-area-inset-left,0px)) + 26px);pointer-events:none}
+h1{font:800 clamp(26px,4vw,40px)/1.05 Archivo,sans-serif;letter-spacing:-.02em;margin:0}
+.top p{color:var(--soft);margin:6px 0 0;max-width:40ch}
+.panel{position:fixed;right:max(16px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 62px);width:330px;max-height:calc(100% - 80px);overflow:auto;background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:14px;backdrop-filter:blur(8px)}
+.list button{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;background:transparent;color:var(--ink);border:1px solid transparent;border-radius:8px;padding:8px;font:inherit;cursor:pointer;min-height:44px}
+.list button:hover{background:rgba(255,255,255,.06)}
+.list button.sel{border-color:#2f7bff;background:rgba(255,216,74,.08)}
+.n{font:800 18px Archivo,sans-serif;text-align:center}
+.dot{width:10px;height:10px;border-radius:50%}
+.det{border-top:1px solid var(--edge);margin-top:10px;padding-top:12px}
+.det h2{font:800 22px/1.1 Archivo,sans-serif;margin:0 0 6px}
+.det p{margin:0 0 8px;color:var(--soft)}
+.io{color:#9cc8ff!important;font-size:14px}
+.st{font:700 14px Inter,sans-serif;margin:10px 0 4px;color:var(--ink)}
+.salas{margin:0 0 10px;padding-left:18px;color:var(--soft);font-size:14px}
+.salas li{margin-bottom:2px}
+.btn{display:inline-block;background:#2f7bff;color:#0b1220;font-weight:600;text-decoration:none;padding:10px 16px;border-radius:8px;min-height:44px;margin-top:4px}
+.btn:hover{background:#4a8dff}
+.sin{font-size:13px;color:var(--soft)!important}
+.appbtns .btn{background:#2f7bff;color:#fff}
+.appbtns .btn:hover:not(:disabled){background:#4a8dff}
+.appbtns{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.btn{border:0;cursor:pointer;font:600 15px Inter,sans-serif;color:#fff!important}
+.btn.sec{background:transparent;color:#2f7bff;border:1px solid #2f7bff}
+.btn:disabled{opacity:.4;cursor:default}
+.sala{position:fixed;inset:0;z-index:20;background:#0d1322;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 24px) max(16px,env(safe-area-inset-left,0px))}
+body.enSala .panel,body.enSala .top{display:none}
+.salaTop{max-width:900px;margin:0 auto 16px}
+.salaTop h2{font:800 clamp(24px,4vw,34px)/1.1 Archivo,sans-serif;margin:8px 0 30px;letter-spacing:-.02em}
+.volver{background:none;border:0;color:#2f7bff;font:600 15px Inter,sans-serif;cursor:pointer;padding:10px 0;min-height:44px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#162036;padding:4px;border-radius:10px}
+.tabs button{background:none;border:0;color:var(--soft);font:600 15px Inter,sans-serif;padding:12px;border-radius:8px;cursor:pointer}
+.tabs button.on{background:#2f7bff;color:#0b1220}
+.salaBody{max-width:900px;margin:0 auto}
+.salaBody h3{font:800 19px Archivo,sans-serif;margin:0 0 10px}
+.sec2{margin-top:26px!important}
+.subir{background:#162036;border:1px solid var(--edge);border-radius:12px;padding:16px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.seg button{background:#0d1322;border:1px solid var(--edge);color:var(--ink);border-radius:8px;padding:12px 8px;font:600 14px Inter,sans-serif;cursor:pointer;min-height:44px}
+.seg button.on{border-color:#2f7bff;color:#2f7bff}
+.fotos2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.hueco{display:flex;align-items:center;justify-content:center;text-align:center;min-height:110px;border:2px dashed #3a4a6a;border-radius:10px;color:var(--soft);cursor:pointer;padding:10px;font-weight:600}
+.hueco.lleno{border-style:solid;border-color:var(--ok);color:var(--ok)}
+.hueco input{display:none}
+.grandeH{min-height:150px;text-decoration:none;margin-bottom:4px;border-color:#2f7bff;color:#cfe0ff;font-size:18px;letter-spacing:.02em}
+.grandeH span{display:flex;flex-direction:column;gap:8px;align-items:center}
+.grandeH small{font-size:13px;font-weight:400;color:var(--soft);max-width:34ch;letter-spacing:0}
+a.grandeH:hover{background:#16264a}
+.apagado{opacity:.6;cursor:default}
+.btn.grande{width:100%;padding:14px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px}
+.tarj{background:#162036;border:1px solid var(--edge);border-radius:10px;padding:10px}
+.tarj.ancha{margin-bottom:12px}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:8px}
+.mini img,.galeria img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:6px;background:#0d1322;display:block}
+.galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:6px;margin:10px 0}
+.fila{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.fila small{color:var(--soft)}
+.chip{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:#33405a;white-space:nowrap}
+.chip.en_proceso{background:var(--todo);color:#0b1220}.chip.terminada{background:var(--ok);color:#0b1220}.chip.error{background:#e8452c}
+.lnk{background:none;border:0;color:var(--soft);font:600 13px Inter,sans-serif;cursor:pointer;padding:8px 4px;text-decoration:underline}
+.lnk.rojo{color:#ff7a66}
+.vacio{color:var(--soft);padding:20px 0}
+.bloque{margin-bottom:46px}
+.bloque h3{font:800 22px Archivo,sans-serif;margin:0 0 20px}
+.chat h4{font:700 16px Inter,sans-serif;margin:0 0 8px}
+.tarj img.una{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;background:#0d1322;display:block;margin-bottom:8px}
+.tanda h3{margin-bottom:12px}
+.display{border:2px solid var(--line,#33405a);border-radius:12px;padding:16px;margin-bottom:14px;background:#0d1322}
+.display h4{margin:0 0 6px;font-size:13px;letter-spacing:.06em;color:var(--soft)}
+.display p{margin:0;font-size:17px;font-weight:600;line-height:1.35}
+.display.listas{border-color:var(--ok)}.display.listas p{color:#7be0a6}
+.display.bloq{border-color:#e8452c}.display.bloq p{color:#ff8a75}
+.display .sep{border:0;border-top:1px solid #33405a;margin:12px 0}
+.display .resp{margin-top:10px}.display .resp input{min-width:0}
+.display small{display:block;margin-top:6px;color:var(--soft)}
+.tanda.ok{border-color:var(--ok)}
+.tanda.ok h3{color:#7be0a6}
+.pisos{display:grid;gap:8px}
+.piso{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;background:#0d1322;border-radius:8px;padding:10px 12px}
+.piso small{flex-basis:100%;color:var(--soft)}
+.chip.esperando{background:#33405a}.chip.sin_fotos{background:#26304a;color:var(--soft)}
+.tallas{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tallas span{background:#0d1322;border:1px solid #3a4a6a;border-radius:6px;padding:3px 8px;font-size:14px}
+.chatEst.warn{color:#ff9f6b}.chatEst.ok{color:#7be0a6}
+.grid{margin-top:12px}
+.chat{margin-top:12px;background:#1d2742;border:1px solid #2f7bff55;border-radius:12px;padding:16px}
+.chatFila{display:flex;gap:8px}
+.chatFila input{flex:1;min-width:0;font:16px Inter,sans-serif;padding:12px;border-radius:8px;border:1px solid #3a4a6a;background:#0d1322;color:var(--ink)}
+.chatFila .btn{padding:12px 18px;margin:0}
+.chatEst{color:var(--soft);font-size:14px;margin:8px 0 0}
+.aviso{background:#24304a;border-left:3px solid #2f7bff;padding:10px 12px;border-radius:0 8px 8px 0;margin:0 0 26px}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;color:#0b1220;margin-bottom:8px}
+.togglePanel{position:fixed;z-index:6;right:max(16px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 18px);background:#2f7bff;color:#fff;border:0;border-radius:99px;padding:8px 14px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+.panel{transition:none}.panelOff .panel{display:none!important}
+body.enSala .togglePanel{display:none}
+.hint{font-size:13px;color:var(--soft);margin-top:10px}
+@media(max-width:700px){.panel{display:flex;flex-direction:column;}.det{order:-1;border-top:0;margin-top:0;padding-top:0;border-bottom:1px solid var(--edge);padding-bottom:10px;margin-bottom:6px}.panel{top:auto;bottom:max(12px,env(safe-area-inset-bottom,0px));left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));width:auto;max-height:40%}.top p{display:none}}
+</style>
+
+<div id="scene"></div>
+<div class="top"><h1>EDIFICIO<br>DAVESTUDIO</h1></div>
+<section class="sala" id="sala" hidden><header class="salaTop"><button class="volver" id="salaCerrar">← Edificio</button><a class="volver enClaude" href="https://claude.ai/artifact/QmoxFJbcjNXrWhW2PDkCPq" target="_blank" rel="noopener">Abrir en Claude ↗</a><h2 id="salaTit">P1. ESTUDIO DE FOTOS</h2></header><div class="salaBody" id="salaBody"></div></section>
+<button class="togglePanel" id="togglePanel" aria-expanded="true">Ocultar plantas ▾</button><aside class="panel"><div class="list" id="list"></div><div class="det" id="det"></div><div class="hint">VERDE: FUNCIONA · NARANJA: EN MONTAJE · GRIS: IDEA</div></aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+// ===== PLANTAS: para editar el edificio basta con cambiar esta lista =====
+const PLANTAS=[
+ {n:'1',nombre:'Estudio de fotos',corto:'Fotos de prendas listas para Vinted',estado:'ok',hace:'Dos entradas, partes de arriba y pantalones, cada una con su chat para las tallas en orden. Las fotos listas te llegan a FOTOS_VINTED en OneDrive.',io:'',app:true,hilo:'cmsg_01DxE7poK6mVjWrFVRMy3QCaRdmEPmogm53uVTEGVD1HCd',nombreHilo:'HILO 3',
+  salas:['Gemini sudaderas (@fotos-sudaderas)','Gemini pantalón puesto (@fotos-pant-puestos)','Gemini pantalón suelo (@fotos-pant-suelo)','Recortes y contador (FUNCION_RECORTES)','Invertir pantalón puesto (FUNCION_INVERTIR)','Fondo gris de etiquetas (FUNCION_FONDO)']},
+ {n:'2',nombre:'Estudio especial',corto:'Prendas y pantalones especiales',estado:'ok',hace:'Dos entradas. Prendas especiales (gorras, relojes, chándals…): solo se cambia el fondo. Pantalones especiales (vaqueros, de montaña, chándals estrechos): pasan por Gemini en el suelo y se recortan.',io:'',app:2,hilo:'cmsg_01DxE7poK6mVjWrFVRMy3QCaWCHzSVWwadwnLxujajHKaQ',nombreHilo:'HILO 7'},
+ {n:'3',nombre:'Recepción de fotos',corto:'Te avisa cuando la tanda está lista',estado:'todo',hace:'Comprueba que P1 y P2 han terminado todo lo que recibieron. Cuando la tanda está completa te avisa, y aquí tienes el acceso a tus fotos de Vinted.',io:'',app:3},
+ {n:'4',nombre:'Publicaciones',corto:'Sube tus prendas a Vinted',estado:'idea',hace:'Prepara y publica las prendas en Vinted con las fotos de FOTOS_VINTED (siempre con tu permiso).',io:'Entra: FOTOS_VINTED · Sale: prendas publicadas'},
+ {n:'5',nombre:'Agente virtual',corto:'Planta por definir',estado:'idea',hace:'Planta pendiente de definir: cuéntame qué quieres que haga.',io:''},
+ {n:'6',nombre:'Recordatorios',corto:'Planta por definir',estado:'idea',hace:'Planta pendiente de definir: cuéntame qué quieres que te recuerde.',io:''},
+ {n:'7',nombre:'Creación de reels',corto:'Vídeos para Instagram y TikTok',estado:'todo',hace:'Convierte las fotos finales en vídeos verticales para Instagram y TikTok.',io:'Entra: FOTOS_VINTED · Sale: carpeta REELS'},
+ {n:'8',nombre:'Facturación',corto:'Gastos, ventas y beneficio',estado:'todo',hace:'Apunta desde el móvil lo que gastas en ropa y en recursos de IA, y te da el PDF del mes con la facturación y el beneficio.',io:'',app:8}
+];
+const AZUL=0x2f7bff;
+const titP=p=>'P'+p.n+'_'+p.nombre.toUpperCase();
+const COLOR={ok:0x2fbf71,todo:0xff8a3d,idea:0x8fa3c0};
+const TXT={ok:'Funciona',todo:'En montaje',idea:'Idea'};
+// =======================================================================
+
+const box=document.getElementById('scene');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+box.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+// cielo de noche: degradado de azul muy oscuro arriba a neblina morada abajo
+{const c=document.createElement('canvas');c.width=4;c.height=512;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,512);
+ g.addColorStop(0,'#03050d');g.addColorStop(.55,'#0b1030');g.addColorStop(.85,'#25194a');g.addColorStop(1,'#3a1f52');x.fillStyle=g;x.fillRect(0,0,4,512);
+ scene.background=new THREE.CanvasTexture(c);}
+const NIEBLA=0x1c1640;
+scene.fog=new THREE.FogExp2(NIEBLA,.0045);
+const cam=new THREE.PerspectiveCamera(42,1,.1,800);
+cam.position.set(34,30,40);
+const ctl=new THREE.OrbitControls(cam,renderer.domElement);
+ctl.target.set(0,24,0);ctl.enableDamping=true;ctl.autoRotate=true;ctl.autoRotateSpeed=.5;
+ctl.minDistance=25;ctl.maxDistance=160;ctl.minPolarAngle=Math.PI*.18;ctl.maxPolarAngle=Math.PI*.5;
+ctl.addEventListener('start',()=>ctl.autoRotate=false);
+scene.add(new THREE.HemisphereLight(0x6a7cff,0x1a0f2a,.5));
+const luna=new THREE.DirectionalLight(0xb9c8ff,.45);luna.position.set(-30,60,20);scene.add(luna);
+
+// estrellas
+{const n=700,p=new Float32Array(n*3),s=[1];const r=()=>(s[0]=s[0]*16807%2147483647)/2147483647;
+ for(let i=0;i<n;i++){const a=r()*Math.PI*2,e=.15+r()*1.2,R=380;p[i*3]=R*Math.cos(a)*Math.cos(e);p[i*3+1]=R*Math.sin(e);p[i*3+2]=R*Math.sin(a)*Math.cos(e);}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));
+ scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xdfe6ff,size:1.3,sizeAttenuation:false,fog:false})));}
+// luna
+{const m=new THREE.Mesh(new THREE.SphereGeometry(9,32,16),new THREE.MeshBasicMaterial({color:0xf3eedb,fog:false}));m.position.set(-170,150,-260);scene.add(m);}
+
+// ciudad de fondo: rascacielos con ventanas encendidas al azar
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+function fachada(tinte){const c=document.createElement('canvas');c.width=128;c.height=256;const x=c.getContext('2d');
+ x.fillStyle='#0a0d18';x.fillRect(0,0,128,256);
+ for(let fy=0;fy<32;fy++)for(let fx=0;fx<16;fx++){const on=rnd()<.32;x.fillStyle=on?(rnd()<.8?tinte:'#bfe3ff'):'#151a2b';x.fillRect(fx*8+2,fy*8+2,4,5);}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;}
+const tintes=['#ffcf6b','#ffe3a3','#ffd27f','#9fd3ff'];
+const texs=tintes.map(fachada);
+const ciudad=new THREE.Group();scene.add(ciudad);
+for(let i=0;i<220;i++){
+ const ang=rnd()*Math.PI*2,R=55+rnd()*240;
+ const w=7+rnd()*12,d=7+rnd()*12,h=R<120?8+rnd()*16:12+rnd()*rnd()*26;
+ const tex=texs[i%texs.length].clone();tex.needsUpdate=true;tex.repeat.set(Math.max(1,w/14),Math.max(1,h/34));
+ const mat=new THREE.MeshStandardMaterial({color:0x111522,roughness:.8,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:.75,map:tex});
+ const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+ b.position.set(Math.cos(ang)*R,h/2,Math.sin(ang)*R);b.rotation.y=rnd()<.5?0:Math.PI/4*rnd();ciudad.add(b);
+ if(rnd()<.35){const top=h;const sp=new THREE.Mesh(new THREE.CylinderGeometry(.15,.4,6+rnd()*10,6),new THREE.MeshStandardMaterial({color:0x222838}));sp.position.set(b.position.x,top+4,b.position.z);ciudad.add(sp);
+  const l=new THREE.Mesh(new THREE.SphereGeometry(.5),new THREE.MeshBasicMaterial({color:0xff3b3b}));l.position.set(b.position.x,top+8+rnd()*4,b.position.z);l.userData.blink=rnd()*6;ciudad.add(l);}
+ if(rnd()<.2){const cor=new THREE.Mesh(new THREE.BoxGeometry(w*.7,2,d*.7),new THREE.MeshBasicMaterial({color:rnd()<.5?0x7ad7ff:0xff6ad5}));cor.position.set(b.position.x,h+1,b.position.z);cor.rotation.y=b.rotation.y;ciudad.add(cor);}
+}
+
+// TU edificio
+const W=16,D=12,H=6,BASE=0;
+const floors=[];
+const frameMat=new THREE.MeshStandardMaterial({color:0x1d2433,roughness:.4,metalness:.6});
+// suelo de la ciudad con calles
+{const c=document.createElement('canvas');c.width=1024;c.height=1024;const x=c.getContext('2d');
+ x.fillStyle='#0d1019';x.fillRect(0,0,1024,1024);
+ x.fillStyle='#1a1e2a';for(let k=0;k<8;k++){x.fillRect(k*128,0,22,1024);x.fillRect(0,k*128,1024,22);}
+ x.fillStyle='#ffcf6b';for(let k=0;k<8;k++)for(let j=0;j<64;j+=2){x.fillRect(k*128+10,j*16,2,8);x.fillRect(j*16,k*128+10,8,2);}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(6,6);
+ const suelo=new THREE.Mesh(new THREE.PlaneGeometry(700,700),new THREE.MeshStandardMaterial({map:t,roughness:.9,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.25}));
+ suelo.rotation.x=-Math.PI/2;scene.add(suelo);}
+// plaza iluminada alrededor de tu edificio
+{const pl=new THREE.Mesh(new THREE.CylinderGeometry(30,30,.3,64),new THREE.MeshStandardMaterial({color:0x2a3044,roughness:.6,metalness:.2}));pl.position.y=.15;scene.add(pl);
+ const aro=new THREE.Mesh(new THREE.TorusGeometry(30,.15,6,96),new THREE.MeshBasicMaterial({color:0xffd84a}));aro.rotation.x=Math.PI/2;aro.position.y=.32;scene.add(aro);
+ for(let k=0;k<12;k++){const a=k/12*Math.PI*2;const f=new THREE.Mesh(new THREE.CylinderGeometry(.12,.15,5),new THREE.MeshStandardMaterial({color:0x2c3442}));f.position.set(Math.cos(a)*26,2.7,Math.sin(a)*26);scene.add(f);
+  const b=new THREE.Mesh(new THREE.SphereGeometry(.4),new THREE.MeshBasicMaterial({color:0xffe6a0}));b.position.set(Math.cos(a)*26,5.3,Math.sin(a)*26);scene.add(b);}
+ for(let k=0;k<4;k++){const a=k/4*Math.PI*2+.4;const l=new THREE.PointLight(0xffd27a,1,30);l.position.set(Math.cos(a)*24,6,Math.sin(a)*24);scene.add(l);}}
+// puerta de entrada en la recepción
+{
+
+}
+const winGeo=new THREE.PlaneGeometry(1.3,2.8);
+// mismo tamaño de letra en todas las etiquetas: el que cabe en la más larga, en el lado corto
+const LETRA=(()=>{const x=document.createElement('canvas').getContext('2d');const pw=D-.5,util=pw*.9;
+ x.font='800 100px Archivo, sans-serif';const mt=Math.max(...PLANTAS.map(p=>x.measureText(titP(p)).width));
+ x.font='600 100px Inter, sans-serif';const md=Math.max(...PLANTAS.map(p=>x.measureText(p.corto||'').width));
+ return {titulo:Math.min(util*100/mt,(H-.7)*.42),texto:Math.min(util*100/md,(H-.7)*.2)};})();
+// planta de calle: solo cristal, sin cartel ni ventanas, con la puerta azul delante
+{const g=new THREE.Group();g.position.y=BASE;
+ const losa=new THREE.Mesh(new THREE.BoxGeometry(W+.5,.3,D+.5),frameMat);losa.position.y=.15;g.add(losa);
+ const vm=new THREE.MeshStandardMaterial({color:AZUL,transparent:true,opacity:.35,roughness:.1,metalness:.5,emissive:AZUL,emissiveIntensity:.35});
+ const c=new THREE.Mesh(new THREE.BoxGeometry(W,H-.3,D),vm);c.position.y=.3+(H-.3)/2;g.add(c);
+ const b=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(W+.52,.32,D+.52)),new THREE.LineBasicMaterial({color:AZUL}));b.position.y=.15;g.add(b);
+ for(const sx of[-1,1])for(const sz of[-1,1]){const k=new THREE.Mesh(new THREE.BoxGeometry(.4,H,.4),frameMat);k.position.set(sx*W/2,H/2,sz*D/2);g.add(k);}
+ const puerta=new THREE.Mesh(new THREE.PlaneGeometry(4.4,3.4),new THREE.MeshBasicMaterial({color:0x2f7bff}));puerta.position.set(0,.3+1.7,D/2+.06);g.add(puerta);
+ const mp=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(4.4,3.4)),new THREE.LineBasicMaterial({color:0x9cc8ff}));mp.position.set(0,.3+1.7,D/2+.07);g.add(mp);
+ const ry=new THREE.Mesh(new THREE.PlaneGeometry(.06,3.4),new THREE.MeshBasicMaterial({color:0x9cc8ff}));ry.position.set(0,.3+1.7,D/2+.08);g.add(ry);
+ const l=new THREE.PointLight(AZUL,.9,16);l.position.set(0,H/2,0);g.add(l);
+ scene.add(g);}
+PLANTAS.forEach((p,i)=>{
+ const g=new THREE.Group();g.position.y=BASE+(i+1)*H;
+ const col=AZUL;
+ const losa=new THREE.Mesh(new THREE.BoxGeometry(W+.5,.3,D+.5),frameMat);losa.position.y=.15;g.add(losa);
+ const vidrioMat=new THREE.MeshStandardMaterial({color:col,transparent:true,opacity:.35,roughness:.1,metalness:.5,emissive:col,emissiveIntensity:.35});
+ const cuerpo=new THREE.Mesh(new THREE.BoxGeometry(W,H-.3,D),vidrioMat);cuerpo.position.y=.3+(H-.3)/2;g.add(cuerpo);
+ // líneas de neón en los bordes de cada planta
+ const borde=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(W+.52,.32,D+.52)),new THREE.LineBasicMaterial({color:col}));borde.position.y=.15;g.add(borde);
+ for(const sx of[-1,1])for(const sz of[-1,1]){const c=new THREE.Mesh(new THREE.BoxGeometry(.4,H,.4),frameMat);c.position.set(sx*W/2,H/2,sz*D/2);g.add(c);}
+ const lit=p.estado==='ok';
+ const winMat=new THREE.MeshBasicMaterial({color:0xcfe6ff});
+ // ventanas solo en la cara trasera y la izquierda; delante y a la derecha va la etiqueta grande
+ [[Math.PI,-D/2-.02,0,W],[-Math.PI/2,0,-W/2-.02,D]].forEach(([rot,z,x,len])=>{
+  const n=Math.floor(len/1.75);for(let k=0;k<n;k++){const w=new THREE.Mesh(winGeo,winMat);const off=(k-(n-1)/2)*1.75;w.rotation.y=rot;
+  if(Math.abs(rot)===Math.PI/2)w.position.set(x,H/2+.15,off);else w.position.set(off,H/2+.15,z);g.add(w);}});
+ // etiqueta grande que ocupa toda la planta (lado largo delante, lado corto a la derecha)
+ const etiqueta=(ancho,altoE)=>{const alto=altoE||H-.7,pw=ancho-.5,cw=1024,ch=Math.round(cw*alto/pw),k=cw/pw;
+  const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;const x=cv.getContext('2d');
+  const gr=x.createLinearGradient(0,0,0,ch);gr.addColorStop(0,'#0c2a66');gr.addColorStop(1,'#071a42');x.fillStyle=gr;x.fillRect(0,0,cw,ch);
+  x.strokeStyle='#5aa2ff';x.lineWidth=10;x.strokeRect(5,5,cw-10,ch-10);
+  x.textAlign='center';x.textBaseline='middle';
+  const ft=LETRA.titulo*k,fd=LETRA.texto*k,gap=fd*.35,tot=ft+gap+fd,y0=(ch-tot)/2;
+  x.fillStyle='#fff';x.font='800 '+ft+'px Archivo, sans-serif';x.fillText(titP(p),cw/2,y0+ft/2);
+  x.fillStyle='#bcd6ff';x.font='600 '+fd+'px Inter, sans-serif';x.fillText(p.corto||'',cw/2,y0+ft+gap+fd/2);
+  return new THREE.Mesh(new THREE.PlaneGeometry(pw,alto),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv)}));};
+ const e1=etiqueta(W);e1.position.set(0,.3+(H-.3)/2,D/2+.05);g.add(e1);
+ const e2=etiqueta(D);e2.position.set(W/2+.05,.3+(H-.3)/2,0);e2.rotation.y=Math.PI/2;g.add(e2);
+ const luz=new THREE.PointLight(col,.9,16);luz.position.set(0,H/2,0);g.add(luz);
+ g.userData={i,cuerpo,vidrioMat};scene.add(g);floors.push(g);
+});
+// corona del edificio con letrero luminoso
+const topY=BASE+(PLANTAS.length+1)*H;
+const tejado=new THREE.Mesh(new THREE.BoxGeometry(W+.8,.5,D+.8),frameMat);tejado.position.y=topY+.25;scene.add(tejado);
+{const e=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(W+.82,.52,D+.82)),new THREE.LineBasicMaterial({color:0x5aa2ff}));e.position.y=topY+.25;scene.add(e);}
+{const cv=document.createElement('canvas');cv.width=512;cv.height=128;const x=cv.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,512,128);
+ x.shadowColor='#2f7bff';x.shadowBlur=26;x.fillStyle='#9cc8ff';let fs=84;x.font='800 '+fs+'px Archivo, sans-serif';while(x.measureText('DAVESTUDIO').width>480&&fs>30){fs-=2;x.font='800 '+fs+'px Archivo, sans-serif';}x.textAlign='center';x.fillText('DAVESTUDIO',256,64+fs*.38);
+ const m=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true,blending:THREE.AdditiveBlending,side:THREE.FrontSide});
+ for(let k=0;k<4;k++){const s=new THREE.Mesh(new THREE.PlaneGeometry(k%2?D:W,(k%2?D:W)/4),m);const a=k*Math.PI/2;s.position.set(Math.sin(a)*((k%2?W:D)/2+.05),topY+2.4,Math.cos(a)*((k%2?W:D)/2+.05));s.rotation.y=a;scene.add(s);}
+ const marco=new THREE.Mesh(new THREE.BoxGeometry(W*.98,3.6,D*.98),new THREE.MeshStandardMaterial({color:0x0c0f1a,transparent:true,opacity:.0}));marco.position.y=topY+2.3;scene.add(marco);}
+const antena=new THREE.Mesh(new THREE.CylinderGeometry(.08,.25,10,8),frameMat);antena.position.set(0,topY+9,0);scene.add(antena);
+const luzA=new THREE.Mesh(new THREE.SphereGeometry(.35),new THREE.MeshBasicMaterial({color:0xff4040,fog:false}));luzA.position.set(0,topY+14.2,0);scene.add(luzA);
+// focos que iluminan la fachada desde abajo
+for(const [x,z] of [[W/2+6,D/2+6],[-W/2-6,D/2+6],[W/2+6,-D/2-6],[-W/2-6,-D/2-6]]){const s=new THREE.SpotLight(0xfff0c8,2.2,70,.45,.6);s.position.set(x,.5,z);s.target.position.set(0,topY*.7,0);scene.add(s);scene.add(s.target);}
+// panel
+const list=document.getElementById('list'),det=document.getElementById('det');
+const hex=e=>'#'+COLOR[e].toString(16).padStart(6,'0');
+list.innerHTML=PLANTAS.map((p,i)=>`<button id="f${i}" data-i="${i}"><span class="n">${p.n}</span><span>${p.nombre}</span><span class="dot" style="background:${hex(p.estado)}"></span></button>`).reverse().join('');
+let sel=-1;
+function pick(i){
+ sel=i;{const pn=document.querySelector('.panel');if(pn)pn.scrollTop=0;}const p=PLANTAS[i];
+ list.querySelectorAll('button').forEach(b=>b.classList.toggle('sel',+b.dataset.i===i));
+ det.innerHTML=`<span class="pill" style="background:${hex(p.estado)}">${TXT[p.estado]}</span><h2>${titP(p)}</h2><p>${p.hace}</p>${p.io?`<p class="io">${p.io}</p>`:''}<div class="appbtns">${p.app?`<button class="btn" data-sala="${p.app===true?1:p.app}">ACCESO_P${p.n}</button>`:`<button class="btn" disabled>ACCESO_P${p.n}</button>`}</div>${p.app?'':'<p class="sin">Planta en construcción</p>'}`;
+ floors.forEach((g,k)=>{g.userData.vidrioMat.emissiveIntensity=k===i?1.3:.35;g.userData.vidrioMat.opacity=k===i?.65:.35;});
+ ctl.autoRotate=false;
+}
+list.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i);});
+// tocar una planta en 3D
+const ray=new THREE.Raycaster(),m=new THREE.Vector2();let down=null;
+renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+renderer.domElement.addEventListener('pointerup',e=>{
+ if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;
+ const r=renderer.domElement.getBoundingClientRect();
+ m.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+ ray.setFromCamera(m,cam);
+ const hit=ray.intersectObjects(floors.map(g=>g.userData.cuerpo))[0];
+ if(hit)pick(floors.findIndex(g=>g.userData.cuerpo===hit.object));
+});
+pick(0);ctl.autoRotate=true;
+
+function size(){const w=box.clientWidth,h=box.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;
+ ctl.target.set(0,w<700?14:24,0);const dir=cam.position.clone().sub(ctl.target).setLength(w<700?175:95);cam.position.copy(ctl.target).add(dir);cam.updateProjectionMatrix();}
+const ro=new ResizeObserver(size);ro.observe(box);size();
+let t=0;
+(function loop(){t+=.016;luzA.material.color.setHSL(0,1,.35+.25*Math.sin(t*3));ciudad.children.forEach(o=>{if(o.userData.blink!==undefined)o.visible=Math.sin(t*2+o.userData.blink)>-.3;});ctl.update();renderer.render(scene,cam);requestAnimationFrame(loop);})();
+// ===== SALA DE LA PLANTA 1: entrada de sudaderas y entrada de pantalones, cada una con su chat =====
+const sala=document.getElementById('sala'),salaBody=document.getElementById('salaBody');
+let entradas=[],ordenes=[],dbRef=null,assetsRef=null,comRef=null,listo=false,aviso='',puede='';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okUrl=u=>typeof u==='string'&&(u.startsWith('/_blob/')||u.startsWith('https://'))?u:'';
+const fecha=s=>{try{return new Date(s).toLocaleDateString('es-ES',{day:'numeric',month:'short'})+' · '+new Date(s).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
+const ESTADO={esperando:'Esperando',en_proceso:'En proceso',terminada:'Terminada',error:'Revisar',parada:'Parada'};
+// Enlace a la carpeta FOTOS_VINTED de OneDrive (pegar aquí el enlace de compartir)
+const ONEDRIVE_SALIDA='https://onedrive.live.com/my?id=%2Fpersonal%2F42f77caf82db049f%2FDocuments%2FDesktop%2FVINTED%2FFOTOS%2FFOTOS_VINTED';
+// Enlaces a FOTOS_BORRADOR\PARTES_DE_ARRIBA y FOTOS_BORRADOR\PANTALONES de OneDrive (planta 1)
+const ONEDRIVE_BORRADOR_ARRIBA='https://onedrive.live.com/my?id=%2Fpersonal%2F42f77caf82db049f%2FDocuments%2FDesktop%2FVINTED%2FFOTOS%2FFOTOS_BORRADOR%2FSUDADERAS_BORRADOR';
+const ONEDRIVE_BORRADOR_PANT='https://onedrive.live.com/my?id=%2Fpersonal%2F42f77caf82db049f%2FDocuments%2FDesktop%2FVINTED%2FFOTOS%2FFOTOS_BORRADOR%2FPANTALONES_BORRADOR';
+// Enlace a la carpeta FUNCIONES\FUNCION_FONDO_ACCESORIOS\SALIDA de OneDrive (planta 2)
+const ONEDRIVE_SALIDA_2='https://onedrive.live.com/my?id=%2Fpersonal%2F42f77caf82db049f%2FDocuments%2FDesktop%2FVINTED%2FFOTOS%2FFOTOS_VINTED';
+const ONEDRIVE_BORRADOR_ACC='https://onedrive.live.com/my?id=%2Fpersonal%2F42f77caf82db049f%2FDocuments%2FDesktop%2FVINTED%2FFOTOS%2FFOTOS_BORRADOR%2FESPECIALES_BORRADOR%2FPRENDAS_ESPECIALES';
+const ONEDRIVE_BORRADOR_PESP='https://onedrive.live.com/my?id=%2Fpersonal%2F42f77caf82db049f%2FDocuments%2FDesktop%2FVINTED%2FFOTOS%2FFOTOS_BORRADOR%2FESPECIALES_BORRADOR%2FPANTALONES_ESPECIALES';
+const TIPOS={sudadera:{titulo:'Entrada de partes de arriba',una:'Prenda',chatTit:'Chat de partes de arriba',ph:'Tallas en orden: M, L, S, XL…'},pantalon:{titulo:'Entrada de pantalones',una:'Pantalón',chatTit:'Chat de pantalones',ph:'Tallas en orden: M, L, S, M…'}};
+const forms={sudadera:{prenda:null,etiqueta:null,guardando:false},pantalon:{prenda:null,etiqueta:null,guardando:false}};
+const chats={sudadera:{texto:'',enviando:false,estado:''},pantalon:{texto:'',enviando:false,estado:''}};
+let confirmar=null;
+let tanda=null,planta=1,fondo={fotos:[],guardando:false,hecho:0},entradas2=[],ordenes2=[],chat2={prendas_especiales:{texto:'',enviando:false,estado:''},pantalones_especiales:{texto:'',enviando:false,estado:''}},chat3={texto:'',enviando:false,estado:''},ordenes3=[],mensajes2=[],resp2={},gastos8=[],pdf8=null,salida8=[],f8={ropa:{v:'',env:false,est:''},ia:{v:'',env:false,est:''},pdf:{env:false,est:''}};
+function abrirSala(n){planta=[1,2,3,8].includes(n)?n:1;document.getElementById('salaTit').textContent=titP(PLANTAS.find(x=>x.n===String(planta)));sala.scrollTop=0;sala.hidden=false;document.body.classList.add('enSala');render();conectar();}
+function cerrarSala(){sala.hidden=true;document.body.classList.remove('enSala');}
+document.getElementById('salaCerrar').onclick=cerrarSala;
+async function conectar(){
+ if(listo)return;listo=true;
+ if(typeof claude==='undefined'||!claude||!claude.use){aviso='Desde la web tienes el edificio y las carpetas. Los chats y avisos funcionan en la app completa: pulsa «Abrir en Claude».';render();return;}
+ const to=setTimeout(()=>{if(!dbRef){aviso='No se pudo conectar. Abre esta página desde tu cuenta de Claude.';render();}},10000);
+ try{[dbRef,assetsRef,comRef]=await Promise.all([claude.use('db'),claude.use('assets'),claude.use('comments')]);}catch(e){}
+ try{puede=comRef?await comRef.canSendToClaude():'off';}catch(e){puede='off';}
+ clearTimeout(to);
+ if(!dbRef){aviso='No se pudo conectar. Abre esta página desde tu cuenta de Claude.';render();return;}
+ dbRef.collection('planta1_entrada').orderBy('creado','asc').onSnapshot(s=>{entradas=s.docs.map(d=>({id:d.id,...d.data()}));render();},()=>{aviso='No se pudieron leer las prendas.';render();});
+ dbRef.collection('planta1_ordenes').orderBy('creado','desc').limit(10).onSnapshot(s=>{ordenes=s.docs.map(d=>({id:d.id,...d.data()}));render();},()=>{});
+ dbRef.collection('planta2_entrada').orderBy('creado','asc').onSnapshot(s=>{entradas2=s.docs.map(d=>({id:d.id,...d.data()}));render();},()=>{});
+ dbRef.collection('planta2_ordenes').orderBy('creado','desc').limit(5).onSnapshot(s=>{ordenes2=s.docs.map(d=>({id:d.id,...d.data()}));render();},()=>{});
+ dbRef.collection('planta3_ordenes').orderBy('creado','desc').limit(5).onSnapshot(s=>{ordenes3=s.docs.map(d=>({id:d.id,...d.data()}));render();},()=>{});
+ dbRef.collection('planta2_dudas').orderBy('creado','desc').limit(5).onSnapshot(s=>{mensajes2=s.docs.map(d=>({id:d.id,...d.data()}));render();},()=>{});
+ dbRef.collection('planta8_gastos').orderBy('creado','desc').limit(10).onSnapshot(s=>{gastos8=s.docs.map(d=>({id:d.id,...d.data()}));render();},()=>{});
+ dbRef.collection('planta8_salida').orderBy('fecha','desc').limit(7).onSnapshot(s=>{salida8=s.docs.map(d=>({id:d.id,...d.data()}));render();},()=>{});
+ dbRef.doc('planta8_pdf/actual').onSnapshot(d=>{pdf8=d.exists?d.data():null;render();},()=>{});
+ dbRef.doc('planta3_tanda/actual').onSnapshot(d=>{tanda=d.exists?d.data():null;render();},()=>{});
+}
+async function reducir(file){
+ try{const bm=await createImageBitmap(file);const k=Math.min(1,2400/Math.max(bm.width,bm.height));
+  const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+  return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.92));}catch(e){return file;}
+}
+async function guardar(tipo){
+ const f=forms[tipo];if(!f.prenda||!f.etiqueta||f.guardando)return;
+ if(!assetsRef){aviso='Solo tú, como dueño, puedes subir fotos aquí.';render();return;}
+ f.guardando=true;aviso='';render();
+ try{
+  const a=await assetsRef.upload(await reducir(f.prenda),{type:'image/jpeg'});
+  const b=await assetsRef.upload(await reducir(f.etiqueta),{type:'image/jpeg'});
+  await dbRef.collection('planta1_entrada').add({tipo,prenda:{id:a.id,url:a.url},etiqueta:{id:b.id,url:b.url},estado:'esperando',creado:new Date().toISOString()});
+  forms[tipo]={prenda:null,etiqueta:null,guardando:false};
+ }catch(e){f.guardando=false;aviso='No se pudo subir: '+(e&&e.code==='quota_or_state'?'no queda espacio.':'inténtalo otra vez.');}
+ render();
+}
+async function quitarEntrada(id){
+ const x=entradas.find(e=>e.id===id);if(!x)return;
+ try{for(const f of[x.prenda,x.etiqueta])if(f&&f.id&&assetsRef)await assetsRef.delete(f.id).catch(()=>{});await dbRef.doc('planta1_entrada/'+id).delete();}catch(e){aviso='No se pudo quitar.';}
+ confirmar=null;render();
+}
+const leerTallas=t=>t.split(/[\s,;\/]+/).map(x=>x.trim().toUpperCase()).filter(Boolean);
+const espera=tipo=>entradas.filter(e=>e.tipo===tipo&&e.estado==='esperando');
+async function enviarChat(tipo){
+ const c=chats[tipo],t=c.texto.trim();if(!t||c.enviando)return;
+ if(!dbRef){c.estado='No hay conexión.';render();return;}
+ c.enviando=true;c.estado='';render();
+ const orden={tipo,texto:t,creado:new Date().toISOString(),estado:'pendiente'};
+ orden.tallas=leerTallas(t);orden.fotos='onedrive';
+ const resumen=(tipo==='pantalon'?'PANTALONES':'PARTES DE ARRIBA')+', tallas en orden: '+orden.tallas.map((x,i)=>(tipo==='pantalon'?'pantalón ':'prenda ')+(i+1)+' = '+x).join(', ');
+ try{await dbRef.collection('planta1_ordenes').add(orden);}catch(e){c.enviando=false;c.estado='No se pudo guardar. Inténtalo otra vez.';render();return;}
+ try{
+  if(puede!=='available')throw {code:'claude_unavailable'};
+  const anchor=await comRef.anchorFor(document.getElementById('chat_'+tipo));
+  await comRef.sendToClaude({anchor,text:resumen+'\n\n(Desde la planta 1. Fotos en OneDrive: FOTOS_BORRADOR\\'+(tipo==='pantalon'?'PANTALONES':'PARTES_DE_ARRIBA')+', en orden prenda, etiqueta…)'});
+  c.texto='';c.estado='Enviado. Claude te contesta en los comentarios y en el hilo 6.';
+ }catch(e){c.texto='';c.estado=e&&e.code==='consent_required'?'Guardado, pero falta tu permiso para avisar a Claude. Pulsa Enviar otra vez y acepta.':'Guardado. Si Claude no contesta pronto, escribe en el hilo 6 que ya está.';}
+ c.enviando=false;render();
+}
+function seccion(tipo){
+ const T=TIPOS[tipo],c=chats[tipo],L=tipo==='pantalon'?ONEDRIVE_BORRADOR_PANT:ONEDRIVE_BORRADOR_ARRIBA;
+ const ult=ordenes.find(o=>o.tipo===tipo);
+ const tl=leerTallas(c.texto),pl=tipo==='pantalon'?'pantalón':'prenda';
+ const ayuda=tl.length?`<div class="tallas">${tl.map((x,i)=>`<span>${i+1}: <b>${esc(x)}</b></span>`).join('')}</div>`:`<p class="chatEst">Una talla por ${pl}, en el mismo orden que las fotos.</p>`;
+ return `<section class="bloque"><h3>${T.titulo}</h3>
+ ${L.startsWith('https://')?`<a class="hueco grandeH" href="${L}" target="_blank" rel="noopener"><span>FOTOS DE LA PRENDA<small>Se abre tu carpeta de OneDrive. Pega las fotos en orden: prenda, etiqueta, prenda, etiqueta…</small></span></a>`
+  :`<div class="hueco grandeH apagado"><span>FOTOS DE LA PRENDA<small>Falta conectar el enlace de la carpeta de OneDrive.</small></span></div>`}
+ <div class="chat" id="chat_${tipo}"><h4>${T.chatTit}</h4>
+  <div class="chatFila"><input type="text" data-chat="${tipo}" placeholder="${T.ph}" value="${esc(c.texto)}"><button class="btn" data-env="${tipo}" ${c.texto.trim()&&!c.enviando?'':'disabled'}>${c.enviando?'Enviando…':'Enviar'}</button></div>
+  <div data-ayuda="${tipo}">${ayuda}</div>
+  ${c.estado?`<p class="chatEst ok">${esc(c.estado)}</p>`:ult?`<p class="chatEst">Último aviso: «${esc(ult.texto)}» · ${esc(fecha(ult.creado))}</p>`:''}
+ </div></section>`;
+}
+function render(){
+ if(sala.hidden)return;
+ if(planta===2)return render2();
+ if(planta===3)return render3();
+ if(planta===8)return render8();
+ salaBody.innerHTML=(aviso?`<p class="aviso">${esc(aviso)}</p>`:'')+seccion('sudadera')+seccion('pantalon');
+ salaBody.querySelectorAll('[data-in]').forEach(i=>i.onchange=e=>{forms[i.dataset.t][i.dataset.in]=e.target.files[0]||null;render();});
+ salaBody.querySelectorAll('[data-guardar]').forEach(b=>b.onclick=()=>guardar(b.dataset.guardar));
+ salaBody.querySelectorAll('[data-chat]').forEach(i=>{const tipo=i.dataset.chat;
+  i.oninput=e=>{chats[tipo].texto=e.target.value;chats[tipo].estado='';salaBody.querySelector(`[data-env="${tipo}"]`).disabled=!(chats[tipo].texto.trim()&&!chats[tipo].enviando);
+   {const box=salaBody.querySelector(`[data-ayuda="${tipo}"]`);const tmp=document.createElement('div');tmp.innerHTML=seccion(tipo);box.innerHTML=tmp.querySelector(`[data-ayuda="${tipo}"]`).innerHTML;}};
+  i.onkeydown=e=>{if(e.key==='Enter')enviarChat(tipo);};});
+ salaBody.querySelectorAll('[data-env]').forEach(b=>b.onclick=()=>enviarChat(b.dataset.env));
+ salaBody.querySelectorAll('[data-ce]').forEach(b=>b.onclick=()=>{confirmar=b.dataset.ce;render();});
+ salaBody.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>{confirmar=null;render();});
+ salaBody.querySelectorAll('[data-qe]').forEach(b=>b.onclick=()=>quitarEntrada(b.dataset.qe));
+}
+const bloqueSalida=(t,L)=>`<section class="bloque"><h3>Fotos de salida</h3><div class="subir"><p class="chatEst" style="margin:0 0 12px">${t}</p>${L.startsWith('https://')?`<a class="btn grande" style="display:block;text-align:center" href="${L}" target="_blank" rel="noopener">Abrir en OneDrive</a>`:'<button class="btn grande" disabled>Abrir en OneDrive</button><p class="chatEst">Falta conectar el enlace de la carpeta.</p>'}</div></section>`;
+async function guardarFondo(){
+ if(!fondo.fotos.length||fondo.guardando)return;
+ if(!assetsRef){aviso='Solo tú, como dueño, puedes subir fotos aquí.';render();return;}
+ fondo.guardando=true;fondo.hecho=0;aviso='';render();
+ try{for(const f of fondo.fotos){const a=await assetsRef.upload(await reducir(f),{type:'image/jpeg'});
+   await dbRef.collection('planta2_entrada').add({foto:{id:a.id,url:a.url},estado:'esperando',creado:new Date().toISOString()});fondo.hecho++;render();}
+  fondo.fotos=[];}
+ catch(e){aviso='No se pudieron subir todas: '+(e&&e.code==='quota_or_state'?'no queda espacio.':'inténtalo otra vez.');}
+ fondo.guardando=false;render();
+}
+async function quitarFondo(id){
+ const x=entradas2.find(e=>e.id===id);if(!x)return;
+ try{if(x.foto&&x.foto.id&&assetsRef)await assetsRef.delete(x.foto.id).catch(()=>{});await dbRef.doc('planta2_entrada/'+id).delete();}catch(e){aviso='No se pudo quitar.';}
+ confirmar=null;render();
+}
+const SEC2={prendas_especiales:{tit:'Prendas especiales',caja:'FOTOS DE PRENDAS ESPECIALES',url:()=>ONEDRIVE_BORRADOR_ACC,carpeta:'ESPECIALES_BORRADOR\\PRENDAS_ESPECIALES',info:'Todas las fotos que subas aquí se devuelven con el fondo cambiado. Sin tallas.',ayuda:'Cuando las hayas pegado todas, escribe listo.'},
+ pantalones_especiales:{tit:'Pantalones especiales',caja:'FOTOS DE PANTALONES ESPECIALES',url:()=>ONEDRIVE_BORRADOR_PESP,carpeta:'ESPECIALES_BORRADOR\\PANTALONES_ESPECIALES',info:'Sube cada pantalón con su etiqueta y escribe su talla. Pasa por Gemini, se hacen los 4 recortes más el recorte nuevo, y a la etiqueta se le cambia el fondo.',ayuda:'Cuando las hayas pegado todas, escribe listo y las tallas en orden (por ejemplo: listo 40, 42, M).'}};
+async function enviarFondo(tipo){
+ const c=chat2[tipo],t=c.texto.trim();if(!t||c.enviando)return;
+ if(!dbRef){c.estado='No hay conexión.';render();return;}
+ c.enviando=true;c.estado='';render();
+ try{await dbRef.collection('planta2_ordenes').add({tipo,texto:t,creado:new Date().toISOString(),estado:'pendiente'});}catch(e){c.enviando=false;c.estado='No se pudo guardar. Inténtalo otra vez.';render();return;}
+ try{if(puede!=='available')throw {code:'claude_unavailable'};
+  const anchor=await comRef.anchorFor(document.getElementById('chat_'+tipo));
+  await comRef.sendToClaude({anchor,text:'ESTUDIO ESPECIAL · '+SEC2[tipo].tit.toUpperCase()+': '+t+'\n\n(Desde la planta 2. Fotos en OneDrive: FOTOS\\FOTOS_BORRADOR\\'+SEC2[tipo].carpeta+')'});
+  c.texto='';c.estado='Enviado. Claude te contesta en los comentarios y en el hilo 6.';}
+ catch(e){c.texto='';c.estado=e&&e.code==='consent_required'?'Guardado, pero falta tu permiso para avisar a Claude. Pulsa Enviar otra vez y acepta.':'Guardado. Si Claude no contesta pronto, escribe en el hilo 6 que ya está.';}
+ c.enviando=false;render();
+}
+function seccion2(tipo){
+ const d=SEC2[tipo],c=chat2[tipo],ult=ordenes2.find(o=>((o.tipo==='accesorios'||!o.tipo)?'prendas_especiales':o.tipo)===tipo);
+ return `<section class="bloque"><h3>${d.tit}</h3>
+ <a class="hueco grandeH" href="${d.url()}" target="_blank" rel="noopener"><span>${d.caja}<small>${d.info}</small></span></a>
+ <div class="chat" id="chat_${tipo}"><h4>Chat de ${d.tit.toLowerCase()}</h4>
+  <div class="chatFila"><input type="text" data-ch2="${tipo}" placeholder="Escribe listo" value="${esc(c.texto)}"><button class="btn" data-en2="${tipo}" ${c.texto.trim()&&!c.enviando?'':'disabled'}>${c.enviando?'Enviando…':'Enviar'}</button></div>
+  <p class="chatEst">${d.ayuda}</p>
+  ${c.estado?`<p class="chatEst ok">${esc(c.estado)}</p>`:ult?`<p class="chatEst">Último aviso: «${esc(ult.texto)}» · ${esc(fecha(ult.creado))}</p>`:''}
+ </div></section>`;
+}
+async function responderDuda(id,t){
+ const m=mensajes2.find(x=>x.id===id);if(!m||!dbRef)return;
+ try{await dbRef.doc('planta2_dudas/'+id).update({estado:'respondida',respuesta:t,respondido:new Date().toISOString()});}catch(e){aviso='No se pudo guardar la respuesta.';render();return;}
+ delete resp2[id];
+ try{if(puede==='available'){const anchor=await comRef.anchorFor(document.getElementById('chat_prendas_especiales'));
+  await comRef.sendToClaude({anchor,text:'RESPUESTA A DUDA (planta 2): «'+m.texto+'» → '+t});}}catch(e){}
+}
+function render2(){
+ const lista=entradas2.filter(e=>e.estado==='esperando'),ult=ordenes2[0],f=fondo;
+ const pend2=mensajes2.filter(m=>m.estado!=='respondida');
+ salaBody.innerHTML=(aviso?`<p class="aviso">${esc(aviso)}</p>`:'')+`<section class="bloque">
+ <div class="display ${pend2.length?'bloq':''}"><h4>MENSAJES DEL TRABAJADOR</h4>${pend2.length?pend2.map(m=>`<p>${esc(m.texto)}</p><small>${esc(fecha(m.creado))}${m.fotos&&m.fotos.length?' · fotos '+esc(m.fotos.join(' y ')):''} · la tanda espera tu respuesta</small>
+  <div class="chatFila resp"><input type="text" data-rt="${m.id}" placeholder="Otra respuesta…" value="${esc(resp2[m.id]||'')}"><button class="btn" data-ok="${m.id}">OK</button><button class="btn" data-rs="${m.id}">Enviar</button></div>`).join('<hr class="sep">'):'<p>Sin dudas pendientes.</p>'}</div></section>
+ ${seccion2('prendas_especiales')}${seccion2('pantalones_especiales')}`;
+ salaBody.querySelectorAll('[data-ch2]').forEach(ci=>{const tp=ci.dataset.ch2,cb=salaBody.querySelector(`[data-en2="${tp}"]`);
+  ci.oninput=e=>{chat2[tp].texto=e.target.value;chat2[tp].estado='';cb.disabled=!(chat2[tp].texto.trim()&&!chat2[tp].enviando);};
+  ci.onkeydown=e=>{if(e.key==='Enter')enviarFondo(tp);};cb.onclick=()=>enviarFondo(tp);});
+ salaBody.querySelectorAll('[data-rt]').forEach(i=>i.oninput=e=>{resp2[i.dataset.rt]=e.target.value;});
+ salaBody.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>responderDuda(b.dataset.ok,'OK'));
+ salaBody.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{const t=(resp2[b.dataset.rs]||'').trim();if(t)responderDuda(b.dataset.rs,t);});
+ salaBody.querySelectorAll('[data-c2]').forEach(b=>b.onclick=()=>{confirmar=b.dataset.c2;render();});
+ salaBody.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>{confirmar=null;render();});
+ salaBody.querySelectorAll('[data-q2]').forEach(b=>b.onclick=()=>quitarFondo(b.dataset.q2));
+}
+const EST3={sin_fotos:'Sin fotos',esperando:'Esperando tu orden',en_proceso:'En proceso',terminada:'Terminada',error:'Revisar',parada:'Parada'};
+function render3(){
+ const t=tanda,pl=[['p1','P1_ESTUDIO DE FOTOS'],['p2','P2_ESTUDIO ESPECIAL']];
+ const lista=t&&t.estado==='lista';
+ const bloq=t&&t.estado==='bloqueada';
+ const est=t?(lista?'¡Tanda lista!':bloq?'Tanda parada':'Tanda en curso'):'No hay ninguna tanda en marcha';
+ const disp=lista?['listas','Fotos listas, ya puedes descargarlas y no te olvides de borrarlas.']:bloq?['bloq','La nueva tanda no se ha podido realizar, recuerda borrar las fotos.']:['','Sin avisos.'];
+ salaBody.innerHTML=(aviso?`<p class="aviso">${esc(aviso)}</p>`:'')+`<section class="bloque">
+ <div class="display ${disp[0]}"><h4>AVISO DE RECEPCIÓN</h4><p>${disp[1]}</p>${t&&disp[0]?`<small>${esc(fecha(t.actualizado))}</small>`:''}</div>
+ <div class="subir tanda ${lista?'ok':''}"><h3>${esc(est)}</h3>
+  ${t?`<div class="pisos">${pl.map(([k,n])=>{const x=(t[k]||{});const e=x.estado||'sin_fotos';return `<div class="piso"><b>${n}</b><span class="chip ${esc(e)}">${esc(EST3[e]||e)}</span>${x.resumen?`<small>${esc(x.resumen)}</small>`:''}</div>`}).join('')}</div>
+  ${t.mensaje?`<p class="chatEst">${esc(t.mensaje)}</p>`:''}<p class="chatEst">Actualizado: ${esc(fecha(t.actualizado))}</p>`
+  :'<p class="chatEst">Cuando des la orden en P1 o en P2, la tanda empieza aquí. Cuando todo esté terminado, te aviso.</p>'}
+ </div></section>
+ <section class="bloque"><h3>Fotos de salida</h3>
+ <a class="hueco grandeH" href="${ONEDRIVE_SALIDA}" target="_blank" rel="noopener"><span>FOTOS VINTED<small>Se abre tu carpeta FOTOS_VINTED de OneDrive con todas las fotos terminadas.</small></span></a>
+ <div class="chat" id="chat_recep"><h4>Chat de recepción</h4>
+  <div class="chatFila"><input type="text" id="chatRecep" placeholder="Escribe borrar" value="${esc(chat3.texto)}"><button class="btn" id="envRecep" ${chat3.texto.trim()&&!chat3.enviando?'':'disabled'}>${chat3.enviando?'Enviando…':'Enviar'}</button></div>
+  <p class="chatEst">Cuando ya tengas las fotos descargadas en el móvil, escribe borrar. Se vacían las fotos de FOTOS_VINTED (la carpeta se queda) y el contador vuelve a 0. Antes de borrar te pido que lo confirmes.</p>
+  ${chat3.estado?`<p class="chatEst ok">${esc(chat3.estado)}</p>`:ordenes3[0]?`<p class="chatEst">Último aviso: «${esc(ordenes3[0].texto)}» · ${esc(fecha(ordenes3[0].creado))}</p>`:''}
+ </div></section>`;
+ const ci=salaBody.querySelector('#chatRecep'),cb=salaBody.querySelector('#envRecep');
+ ci.oninput=e=>{chat3.texto=e.target.value;chat3.estado='';cb.disabled=!(chat3.texto.trim()&&!chat3.enviando);};
+ ci.onkeydown=e=>{if(e.key==='Enter')enviarRecep();};cb.onclick=enviarRecep;
+}
+async function enviarRecep(){
+ const c=chat3,t=c.texto.trim();if(!t||c.enviando)return;
+ if(!dbRef){c.estado='No hay conexión.';render();return;}
+ c.enviando=true;c.estado='';render();
+ try{await dbRef.collection('planta3_ordenes').add({texto:t,creado:new Date().toISOString(),estado:'pendiente'});}catch(e){c.enviando=false;c.estado='No se pudo guardar. Inténtalo otra vez.';render();return;}
+ try{if(puede!=='available')throw {code:'claude_unavailable'};
+  const anchor=await comRef.anchorFor(document.getElementById('chat_recep'));
+  await comRef.sendToClaude({anchor,text:'RECEPCIÓN: '+t+'\n\n(Desde la planta 3. Si es «borrar»: pedir confirmación a David, vaciar las fotos de FOTOS_VINTED sin borrar la carpeta y poner CONTADOR.txt a S=0 P=0 A=0.)'});
+  c.texto='';c.estado='Enviado. Te pido confirmación en el hilo 6 antes de borrar nada.';}
+ catch(e){c.texto='';c.estado=e&&e.code==='consent_required'?'Guardado, pero falta tu permiso para avisar a Claude. Pulsa Enviar otra vez y acepta.':'Guardado. Si Claude no contesta pronto, escribe en el hilo 6 que ya está.';}
+ c.enviando=false;render();
+}
+{const tb=document.getElementById('togglePanel');tb.onclick=()=>{const off=document.body.classList.toggle('panelOff');tb.textContent=off?'Ver plantas ▴':'Ocultar plantas ▾';tb.setAttribute('aria-expanded',String(!off));};}
+
+const G8={ropa:['Inversión en ropa','Lo que pagas por las prendas'],ia:['Inversión en recursos de IA','Suscripciones y herramientas de IA']};
+const eur=n=>Number(n).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+async function avisar8(id,texto){
+ if(puede!=='available')throw {code:'claude_unavailable'};
+ const anchor=await comRef.anchorFor(document.getElementById(id));
+ await comRef.sendToClaude({anchor,text:texto});
+}
+async function enviarGasto(tipo){
+ const c=f8[tipo];if(c.env)return;
+ const n=parseFloat(String(c.v).replace(',','.'));
+ if(!(n>0)){c.est='Escribe un importe, por ejemplo 35 o 12,50.';render();return;}
+ if(!dbRef){c.est='No hay conexión.';render();return;}
+ c.env=true;c.est='';render();
+ const imp=Math.round(n*100)/100;
+ try{await dbRef.collection('planta8_gastos').add({tipo,importe:imp,creado:new Date().toISOString(),estado:'pendiente'});}catch(e){c.env=false;c.est='No se pudo guardar. Inténtalo otra vez.';render();return;}
+ try{await avisar8('caja_'+tipo,'FACTURACIÓN: sumar +'+imp+' a «'+G8[tipo][0]+'» del mes actual (Excel CONTROL_VENTAS, '+(tipo==='ropa'?'B4':'B5')+').');c.v='';c.est='Apuntado: '+eur(imp)+'. Se suma al Excel en un momento.';}
+ catch(e){c.v='';c.est=e&&e.code==='consent_required'?'Guardado, pero falta tu permiso para avisar a Claude. Vuelve a enviar y acepta.':'Guardado: '+eur(imp)+'. Se sumará en el repaso de la noche.';}
+ c.env=false;render();
+}
+async function pedirPdf(){
+ const c=f8.pdf;if(c.env)return;
+ if(!dbRef){c.est='No hay conexión.';render();return;}
+ c.env=true;c.est='';render();
+ try{await dbRef.collection('planta8_pdf_pedidos').add({creado:new Date().toISOString(),estado:'pendiente'});}catch(e){}
+ try{await avisar8('caja_pdf','FACTURACIÓN: David pide el PDF de la ficha del mes actual (facturación, gastos y beneficio).');c.est='Pedido. Cuando esté, aparece aquí el botón para abrirlo.';}
+ catch(e){c.est='No se pudo avisar. Escribe en el hilo 6 «PDF de facturación».';}
+ c.env=false;render();
+}
+function caja8(tipo){
+ const c=f8[tipo],ult=gastos8.filter(g=>g.tipo===tipo).slice(0,3);
+ return `<div class="chat" id="caja_${tipo}"><h4>${G8[tipo][0]}</h4>
+  <div class="chatFila"><input type="text" inputmode="decimal" data-g8="${tipo}" placeholder="Importe en €" value="${esc(c.v)}"><button class="btn" data-e8="${tipo}" ${c.env?'disabled':''}>${c.env?'Enviando…':'Añadir'}</button></div>
+  <p class="chatEst">${G8[tipo][1]}. Se suma al total de este mes.</p>
+  ${c.est?`<p class="chatEst ok">${esc(c.est)}</p>`:''}
+  ${ult.length?`<div class="pisos" style="margin-top:8px">${ult.map(g=>`<div class="piso"><b>+${esc(eur(g.importe))}</b><span class="chip ${g.estado==='sumado'?'terminada':'esperando'}">${g.estado==='sumado'?'En el Excel':'Pendiente'}</span><small>${esc(fecha(g.creado))}</small></div>`).join('')}</div>`:''}
+ </div>`;
+}
+function render8(){
+ const p=pdf8,okUrl=p&&typeof p.url==='string'&&(p.url.startsWith('https://')||p.url.startsWith('/_blob/'));
+ const hoy=salida8[0];
+ const fdia=f=>{try{return new Date(f+'T12:00:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});}catch(e){return f;}};
+ salaBody.innerHTML=(aviso?`<p class="aviso">${esc(aviso)}</p>`:'')+`<section class="bloque"><h3>Registro de gastos</h3>${caja8('ropa')}${caja8('ia')}</section>
+ <section class="bloque"><h3>Parte de ventas</h3>
+ <div class="display ${hoy?'listas':''}"><h4>CADA DÍA A LAS 21:00</h4>
+  ${hoy?(()=>{const d=new Date(),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return hoy.fecha===k?`<p>Hoy se ha vendido ${esc(eur(hoy.vendido||0))}.</p><p>Hoy se ha devuelto ${esc(eur(hoy.devuelto||0))}.</p>`:`<p>Vendido: ${esc(eur(hoy.vendido||0))}.</p><p>Devuelto: ${esc(eur(hoy.devuelto||0))}.</p>`;})()+`<small>${esc(fdia(hoy.fecha))}</small>`:'<p>Todavía no hay mensajes. El primero llega esta noche a las 21:00.</p>'}
+  ${salida8.length>1?`<hr class="sep"><div class="pisos">${salida8.slice(1).map(m=>`<div class="piso"><b>${esc(fdia(m.fecha))}</b><small>Vendido ${esc(eur(m.vendido||0))} · Devuelto ${esc(eur(m.devuelto||0))}</small></div>`).join('')}</div>`:''}
+ </div>
+ <div class="chat" id="caja_pdf"><h4>Ver facturación mensual</h4>
+  ${okUrl?`<a class="hueco grandeH" href="${esc(p.url)}" target="_blank" rel="noopener"><span>PDF ${esc(p.mes||'del mes')}<small>${p.beneficio!=null?'Beneficio: '+esc(eur(p.beneficio))+' · ':''}actualizado ${esc(fecha(p.actualizado))}</small></span></a>`:'<p class="chatEst">Todavía no hay ningún PDF.</p>'}
+  <div class="chatFila" style="margin-top:10px"><button class="btn" id="pidePdf" ${f8.pdf.env?'disabled':''}>${f8.pdf.env?'Pidiendo…':(okUrl?'Pedir PDF actualizado':'Pedir PDF del mes')}</button></div>
+  ${f8.pdf.est?`<p class="chatEst ok">${esc(f8.pdf.est)}</p>`:''}
+ </div></section>`;
+ salaBody.querySelectorAll('[data-g8]').forEach(i=>{i.oninput=e=>{f8[i.dataset.g8].v=e.target.value;f8[i.dataset.g8].est='';};i.onkeydown=e=>{if(e.key==='Enter')enviarGasto(i.dataset.g8);};});
+ salaBody.querySelectorAll('[data-e8]').forEach(b=>b.onclick=()=>enviarGasto(b.dataset.e8));
+ salaBody.querySelector('#pidePdf').onclick=pedirPdf;
+}
+det.addEventListener('click',e=>{const b=e.target.closest('[data-sala]');if(b)abrirSala(+b.dataset.sala);});
+}
+</script>
+
+</body>
+</html>
