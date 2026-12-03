@@ -111,6 +111,9 @@ body.enSala .panel,body.enSala .top{display:none}
 .grandeH span{display:flex;flex-direction:column;gap:8px;align-items:center}
 .grandeH small{font-size:13px;font-weight:400;color:var(--soft);max-width:34ch;letter-spacing:0}
 a.grandeH:hover{background:#16264a}
+.botonSalida{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px;background:#2f7bff;color:#fff;border-radius:14px;text-decoration:none;font:800 20px Archivo,sans-serif;letter-spacing:.01em;box-shadow:0 6px 20px #2f7bff44}
+.botonSalida small{font:500 13px Inter,sans-serif;color:#dbe8ff}
+.botonSalida:active{transform:scale(.98);background:#2766d6}
 .apagado{opacity:.6;cursor:default}
 .btn.grande{width:100%;padding:14px;font-size:16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px}
@@ -545,7 +548,7 @@ function render3(){
   :'<p class="chatEst">Cuando des la orden en P1 o en P2, la tanda empieza aquí. Cuando todo esté terminado, te aviso.</p>'}
  </div></section>
  <section class="bloque"><h3>Fotos de salida</h3>
- <a class="hueco grandeH" href="${ONEDRIVE_SALIDA}" target="_blank" rel="noopener"><span>FOTOS VINTED<small>Se abre tu carpeta FOTOS_VINTED de OneDrive con todas las fotos terminadas.</small></span></a>
+ <a class="botonSalida" href="${ONEDRIVE_SALIDA}" target="_blank" rel="noopener">Pulsa aquí<small>Abre tu carpeta FOTOS_VINTED</small></a>
  <div class="chat" id="chat_recep"><h4>Chat de recepción</h4>
   <div class="chatFila"><input type="text" id="chatRecep" placeholder="Escribe borrar" value="${esc(chat3.texto)}"><button class="btn" id="envRecep" ${chat3.texto.trim()&&!chat3.enviando?'':'disabled'}>${chat3.enviando?'Enviando…':'Enviar'}</button></div>
   <p class="chatEst">Cuando ya tengas las fotos descargadas en el móvil, escribe borrar. Se vacían las fotos de FOTOS_VINTED (la carpeta se queda) y el contador vuelve a 0. Antes de borrar te pido que lo confirmes.</p>
