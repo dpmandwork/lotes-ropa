@@ -188,6 +188,7 @@ const PLANTAS=[
  {n:'8',nombre:'Facturación',corto:'Gastos, ventas y beneficio',estado:'todo',hace:'Apunta desde el móvil lo que gastas en ropa y en recursos de IA, y te da el PDF del mes con la facturación y el beneficio.',io:'',app:8}
 ];
 const AZUL=0x2f7bff;
+const MOVIL=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
 const titP=p=>'P'+p.n+'_'+p.nombre.toUpperCase();
 const COLOR={ok:0x2fbf71,todo:0xff8a3d,idea:0x8fa3c0};
 const TXT={ok:'Funciona',todo:'En montaje',idea:'Idea'};
@@ -548,7 +549,7 @@ function render3(){
   :'<p class="chatEst">Cuando des la orden en P1 o en P2, la tanda empieza aquí. Cuando todo esté terminado, te aviso.</p>'}
  </div></section>
  <section class="bloque"><h3>Fotos de salida</h3>
- <a class="botonSalida" href="${ONEDRIVE_SALIDA}" target="_blank" rel="noopener">Pulsa aquí<small>Abre tu carpeta FOTOS_VINTED</small></a>
+ ${MOVIL?`<a class="botonSalida" href="ms-onedrive://?url=${encodeURIComponent(ONEDRIVE_SALIDA)}" target="_top">Pulsa aquí<small>Abre FOTOS_VINTED en la app de OneDrive</small></a><p class="chatEst" style="text-align:center;margin-top:10px"><a href="${ONEDRIVE_SALIDA}" target="_blank" rel="noopener" style="color:#9cc8ff">¿No se abre? Ábrela en la web</a></p>`:`<a class="botonSalida" href="${ONEDRIVE_SALIDA}" target="_blank" rel="noopener">Pulsa aquí<small>Abre tu carpeta FOTOS_VINTED</small></a>`}
  <div class="chat" id="chat_recep"><h4>Chat de recepción</h4>
   <div class="chatFila"><input type="text" id="chatRecep" placeholder="Escribe borrar" value="${esc(chat3.texto)}"><button class="btn" id="envRecep" ${chat3.texto.trim()&&!chat3.enviando?'':'disabled'}>${chat3.enviando?'Enviando…':'Enviar'}</button></div>
   <p class="chatEst">Cuando ya tengas las fotos descargadas en el móvil, escribe borrar. Se vacían las fotos de FOTOS_VINTED (la carpeta se queda) y el contador vuelve a 0. Antes de borrar te pido que lo confirmes.</p>
@@ -628,6 +629,7 @@ function render8(){
  salaBody.querySelectorAll('[data-e8]').forEach(b=>b.onclick=()=>enviarGasto(b.dataset.e8));
  salaBody.querySelector('#pidePdf').onclick=pedirPdf;
 }
+
 det.addEventListener('click',e=>{const b=e.target.closest('[data-sala]');if(b)abrirSala(+b.dataset.sala);});
 }
 </script>
