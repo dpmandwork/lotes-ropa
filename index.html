@@ -5,12 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Cajas de ropa de 3, 5 o 10 prendas a precio cerrado: 40, 60 y 100 euros.">
 <meta name="theme-color" content="#0A0A0A">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="iconos/fardo-192.png">
-<link rel="apple-touch-icon" href="iconos/fardo-180.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Fardo">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style><title>Fardo Lotes de Ropa</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -154,7 +148,6 @@ section{scroll-margin-top:84px}
 @media (max-width:760px){.contact .wrap{grid-template-columns:1fr}}
 footer{padding-block:22px;font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
-footer .acceso{color:var(--muted);text-decoration:none}
 
 /* Cart drawer */
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:20}
@@ -283,7 +276,7 @@ form.checkout input:focus,form.checkout select:focus{border-color:var(--red);out
 </section>
 </main>
 
-<footer><div class="wrap"><span>© 2026 Fardo · Cajas de ropa</span><span>Datos de contacto de ejemplo</span><a href="edificio/" class="acceso" rel="nofollow">Acceso</a></div></footer>
+<footer><div class="wrap"><span>© 2026 Fardo · Cajas de ropa</span><span>Datos de contacto de ejemplo</span></div></footer>
 
 <div class="scrim" id="scrim" hidden></div>
 <aside class="drawer" id="drawer" hidden aria-label="Carrito" role="dialog" aria-modal="true">
@@ -404,6 +397,5 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#drawer").hidde
 renderBoxes();renderCart();
 </script>
 
-<script>if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>

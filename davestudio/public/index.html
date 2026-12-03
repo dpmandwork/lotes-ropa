@@ -9,48 +9,46 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="DAVESTUDIO">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="../iconos/edificio-192.png">
-<link rel="apple-touch-icon" href="../iconos/edificio-180.png">
+<title>DAVESTUDIO</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/iconos/edificio-192.png">
+<link rel="apple-touch-icon" href="/iconos/edificio-180.png">
 <style>
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html,body{margin:0;background:#0b1020;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}
-.enClaude{float:right;text-decoration:none}
-#candado{position:fixed;inset:0;z-index:99;background:#0b1020;color:#eef2ff;display:flex;align-items:center;justify-content:center;padding:24px;font-family:Inter,system-ui,sans-serif}
-#candado form{width:100%;max-width:320px;text-align:center}
-#candado h1{font:800 26px/1.1 Archivo,system-ui,sans-serif;margin:0 0 6px;letter-spacing:-.01em}
-#candado p{color:#9aa7c7;margin:0 0 22px}
-#candado input{width:100%;box-sizing:border-box;font:600 28px system-ui;letter-spacing:.4em;text-align:center;padding:14px;border-radius:12px;border:1px solid #2f7bff66;background:#121a33;color:#fff}
-#candado button{margin-top:14px;width:100%;padding:14px;border:0;border-radius:12px;background:#2f7bff;color:#fff;font:600 16px system-ui}
-#candado .err{color:#ff8a75;min-height:1.4em;margin:10px 0 0}
+#puerta{position:fixed;inset:0;z-index:99;background:radial-gradient(120% 80% at 50% 0%,#18244a 0%,#0b1020 60%);color:#eef2ff;display:flex;align-items:center;justify-content:center;padding:24px;font-family:Inter,system-ui,sans-serif;text-align:center}
+#puerta .caja{width:100%;max-width:340px}
+#puerta img{width:96px;height:96px;border-radius:22px;box-shadow:0 10px 40px #2f7bff55;margin-bottom:22px}
+#puerta h1{font:800 30px/1.05 Archivo,system-ui,sans-serif;margin:0 0 8px;letter-spacing:-.01em}
+#puerta p{color:#9aa7c7;margin:0 0 22px;line-height:1.45}
+#puerta button{width:100%;padding:15px;border:0;border-radius:12px;background:#2f7bff;color:#fff;font:600 16px system-ui;cursor:pointer}
+#puerta .sec{background:transparent;color:#9aa7c7;margin-top:10px;font-weight:500}
+#puerta code{display:block;background:#121a33;border:1px solid #2f7bff44;border-radius:8px;padding:10px;color:#cfe0ff;word-break:break-all;margin:0 0 16px;font-size:12px}
+#puerta [data-solo]{display:none}
+#puerta[data-modo=login] [data-solo~=login],#puerta[data-modo=noacceso] [data-solo~=noacceso],#puerta[data-modo=cargando] [data-solo~=cargando]{display:block}
+.giro{width:28px;height:28px;border:3px solid #2f7bff44;border-top-color:#2f7bff;border-radius:50%;margin:0 auto 18px;animation:g 1s linear infinite}@keyframes g{to{transform:rotate(1turn)}}
+#avisos{position:fixed;z-index:60;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 12px);margin:auto;max-width:420px;background:#121a33;border:1px solid #2f7bff66;border-radius:14px;padding:12px 14px;color:#eef2ff;font:14px/1.4 Inter,system-ui,sans-serif;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px #0008}
+#avisos span{flex:1}
+#avisos button{border:0;border-radius:10px;padding:8px 12px;font:600 13px system-ui;cursor:pointer}
+#avisosSi{background:#2f7bff;color:#fff}#avisosNo{background:transparent;color:#9aa7c7}
+#toast{position:fixed;z-index:70;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);max-width:min(92vw,440px);background:#1d2742;color:#fff;border:1px solid #2f7bff88;border-radius:12px;padding:12px 16px;font:600 14px/1.4 Inter,system-ui,sans-serif;box-shadow:0 10px 30px #0008}
 </style>
-<script>
-const PIN_HASH='';
-</script>
+<script src="/config.js"></script>
+<script type="module" src="/puerta.js"></script>
 </head>
 <body>
-<div id="candado" hidden><form id="fCandado"><h1>EDIFICIO<br>DAVESTUDIO</h1><p>Solo para David. Escribe tu PIN.</p>
-<input id="pin" type="password" inputmode="numeric" autocomplete="current-password" aria-label="PIN" maxlength="12">
-<button type="submit">Entrar</button><p class="err" id="pinErr" role="alert"></p></form></div>
-<script>
-(function(){
- const ok=()=>{try{return localStorage.getItem('davestudio_ok')===PIN_HASH}catch(e){return false}};
- const c=document.getElementById('candado');
- if(!PIN_HASH||ok())return;
- c.hidden=false;
- const inp=document.getElementById('pin');setTimeout(()=>inp.focus(),50);
- document.getElementById('fCandado').onsubmit=async e=>{
-  e.preventDefault();
-  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('davestudio:'+inp.value));
-  const h=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
-  if(h===PIN_HASH){try{localStorage.setItem('davestudio_ok',h)}catch(e){}c.hidden=true;}
-  else{document.getElementById('pinErr').textContent='PIN incorrecto.';inp.value='';}
- };
-})();
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}));
-</script>
-<title>Edificio DAVESTUDIO</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<div id="puerta" data-modo="cargando"><div class="caja">
+ <img src="/iconos/edificio-192.png" alt="">
+ <h1>DAVESTUDIO</h1>
+ <div data-solo="cargando"><div class="giro"></div></div>
+ <p id="pEstado">Cargando…</p>
+ <div data-solo="login"><button id="pEntrar">Entrar con Google</button></div>
+ <div data-solo="noacceso"><p>Si eres David, pásale este código a Claude para darte acceso:</p><code id="pUid"></code><button class="sec" id="pSalir">Entrar con otra cuenta</button></div>
+</div></div>
+<div id="avisos" hidden role="status"><span id="avisosTxt"></span><button id="avisosSi">Activar</button><button id="avisosNo" aria-label="Cerrar">✕</button></div>
+<div id="toast" hidden role="status"></div>
+
+
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday
@@ -167,7 +165,7 @@ body.enSala .togglePanel{display:none}
 
 <div id="scene"></div>
 <div class="top"><h1>EDIFICIO<br>DAVESTUDIO</h1></div>
-<section class="sala" id="sala" hidden><header class="salaTop"><button class="volver" id="salaCerrar">← Edificio</button><a class="volver enClaude" href="https://claude.ai/artifact/QmoxFJbcjNXrWhW2PDkCPq" target="_blank" rel="noopener">Abrir en Claude ↗</a><h2 id="salaTit">P1. ESTUDIO DE FOTOS</h2></header><div class="salaBody" id="salaBody"></div></section>
+<section class="sala" id="sala" hidden><header class="salaTop"><button class="volver" id="salaCerrar">← Edificio</button><h2 id="salaTit">P1. ESTUDIO DE FOTOS</h2></header><div class="salaBody" id="salaBody"></div></section>
 <button class="togglePanel" id="togglePanel" aria-expanded="true">Ocultar plantas ▾</button><aside class="panel"><div class="list" id="list"></div><div class="det" id="det"></div><div class="hint">VERDE: FUNCIONA · NARANJA: EN MONTAJE · GRIS: IDEA</div></aside>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -381,12 +379,11 @@ function cerrarSala(){sala.hidden=true;document.body.classList.remove('enSala');
 document.getElementById('salaCerrar').onclick=cerrarSala;
 async function conectar(){
  if(listo)return;listo=true;
- if(typeof claude==='undefined'||!claude||!claude.use){aviso='Desde la web tienes el edificio y las carpetas. Los chats y avisos funcionan en la app completa: pulsa «Abrir en Claude».';render();return;}
- const to=setTimeout(()=>{if(!dbRef){aviso='No se pudo conectar. Abre esta página desde tu cuenta de Claude.';render();}},10000);
+ const to=setTimeout(()=>{if(!dbRef){aviso='No se pudo conectar con la base de datos. Revisa la conexión y vuelve a entrar.';render();}},10000);
  try{[dbRef,assetsRef,comRef]=await Promise.all([claude.use('db'),claude.use('assets'),claude.use('comments')]);}catch(e){}
  try{puede=comRef?await comRef.canSendToClaude():'off';}catch(e){puede='off';}
  clearTimeout(to);
- if(!dbRef){aviso='No se pudo conectar. Abre esta página desde tu cuenta de Claude.';render();return;}
+ if(!dbRef){aviso='No se pudo conectar con la base de datos. Revisa la conexión y vuelve a entrar.';render();return;}
  dbRef.collection('planta1_entrada').orderBy('creado','asc').onSnapshot(s=>{entradas=s.docs.map(d=>({id:d.id,...d.data()}));render();},()=>{aviso='No se pudieron leer las prendas.';render();});
  dbRef.collection('planta1_ordenes').orderBy('creado','desc').limit(10).onSnapshot(s=>{ordenes=s.docs.map(d=>({id:d.id,...d.data()}));render();},()=>{});
  dbRef.collection('planta2_entrada').orderBy('creado','asc').onSnapshot(s=>{entradas2=s.docs.map(d=>({id:d.id,...d.data()}));render();},()=>{});
@@ -434,8 +431,8 @@ async function enviarChat(tipo){
   if(puede!=='available')throw {code:'claude_unavailable'};
   const anchor=await comRef.anchorFor(document.getElementById('chat_'+tipo));
   await comRef.sendToClaude({anchor,text:resumen+'\n\n(Desde la planta 1. Fotos en OneDrive: FOTOS_BORRADOR\\'+(tipo==='pantalon'?'PANTALONES':'PARTES_DE_ARRIBA')+', en orden prenda, etiqueta…)'});
-  c.texto='';c.estado='Enviado. Claude te contesta en los comentarios y en el hilo 6.';
- }catch(e){c.texto='';c.estado=e&&e.code==='consent_required'?'Guardado, pero falta tu permiso para avisar a Claude. Pulsa Enviar otra vez y acepta.':'Guardado. Si Claude no contesta pronto, escribe en el hilo 6 que ya está.';}
+  c.texto='';c.estado='Enviado. El trabajador lo recoge en unos minutos y te avisa.';
+ }catch(e){c.texto='';c.estado=e&&e.code==='consent_required'?'Guardado.':'Guardado. El trabajador lo recoge en unos minutos.';}
  c.enviando=false;render();
 }
 function seccion(tipo){
@@ -495,8 +492,8 @@ async function enviarFondo(tipo){
  try{if(puede!=='available')throw {code:'claude_unavailable'};
   const anchor=await comRef.anchorFor(document.getElementById('chat_'+tipo));
   await comRef.sendToClaude({anchor,text:'ESTUDIO ESPECIAL · '+SEC2[tipo].tit.toUpperCase()+': '+t+'\n\n(Desde la planta 2. Fotos en OneDrive: FOTOS\\FOTOS_BORRADOR\\'+SEC2[tipo].carpeta+')'});
-  c.texto='';c.estado='Enviado. Claude te contesta en los comentarios y en el hilo 6.';}
- catch(e){c.texto='';c.estado=e&&e.code==='consent_required'?'Guardado, pero falta tu permiso para avisar a Claude. Pulsa Enviar otra vez y acepta.':'Guardado. Si Claude no contesta pronto, escribe en el hilo 6 que ya está.';}
+  c.texto='';c.estado='Enviado. El trabajador lo recoge en unos minutos y te avisa.';}
+ catch(e){c.texto='';c.estado=e&&e.code==='consent_required'?'Guardado.':'Guardado. El trabajador lo recoge en unos minutos.';}
  c.enviando=false;render();
 }
 function seccion2(tipo){
@@ -566,8 +563,8 @@ async function enviarRecep(){
  try{if(puede!=='available')throw {code:'claude_unavailable'};
   const anchor=await comRef.anchorFor(document.getElementById('chat_recep'));
   await comRef.sendToClaude({anchor,text:'RECEPCIÓN: '+t+'\n\n(Desde la planta 3. Si es «borrar»: pedir confirmación a David, vaciar las fotos de FOTOS_VINTED sin borrar la carpeta y poner CONTADOR.txt a S=0 P=0 A=0.)'});
-  c.texto='';c.estado='Enviado. Te pido confirmación en el hilo 6 antes de borrar nada.';}
- catch(e){c.texto='';c.estado=e&&e.code==='consent_required'?'Guardado, pero falta tu permiso para avisar a Claude. Pulsa Enviar otra vez y acepta.':'Guardado. Si Claude no contesta pronto, escribe en el hilo 6 que ya está.';}
+  c.texto='';c.estado='Enviado. Antes de borrar nada te pediré que lo confirmes.';}
+ catch(e){c.texto='';c.estado=e&&e.code==='consent_required'?'Guardado.':'Guardado. El trabajador lo recoge en unos minutos.';}
  c.enviando=false;render();
 }
 {const tb=document.getElementById('togglePanel');tb.onclick=()=>{const off=document.body.classList.toggle('panelOff');tb.textContent=off?'Ver plantas ▴':'Ocultar plantas ▾';tb.setAttribute('aria-expanded',String(!off));};}
@@ -588,7 +585,7 @@ async function enviarGasto(tipo){
  const imp=Math.round(n*100)/100;
  try{await dbRef.collection('planta8_gastos').add({tipo,importe:imp,creado:new Date().toISOString(),estado:'pendiente'});}catch(e){c.env=false;c.est='No se pudo guardar. Inténtalo otra vez.';render();return;}
  try{await avisar8('caja_'+tipo,'FACTURACIÓN: sumar +'+imp+' a «'+G8[tipo][0]+'» del mes actual (Excel CONTROL_VENTAS, '+(tipo==='ropa'?'B4':'B5')+').');c.v='';c.est='Apuntado: '+eur(imp)+'. Se suma al Excel en un momento.';}
- catch(e){c.v='';c.est=e&&e.code==='consent_required'?'Guardado, pero falta tu permiso para avisar a Claude. Vuelve a enviar y acepta.':'Guardado: '+eur(imp)+'. Se sumará en el repaso de la noche.';}
+ catch(e){c.v='';c.est=e&&e.code==='consent_required'?'Guardado.':'Guardado: '+eur(imp)+'. Se sumará en el repaso de la noche.';}
  c.env=false;render();
 }
 async function pedirPdf(){
@@ -597,7 +594,7 @@ async function pedirPdf(){
  c.env=true;c.est='';render();
  try{await dbRef.collection('planta8_pdf_pedidos').add({creado:new Date().toISOString(),estado:'pendiente'});}catch(e){}
  try{await avisar8('caja_pdf','FACTURACIÓN: David pide el PDF de la ficha del mes actual (facturación, gastos y beneficio).');c.est='Pedido. Cuando esté, aparece aquí el botón para abrirlo.';}
- catch(e){c.est='No se pudo avisar. Escribe en el hilo 6 «PDF de facturación».';}
+ catch(e){c.est='No se pudo pedir. Inténtalo otra vez.';}
  c.env=false;render();
 }
 function caja8(tipo){
