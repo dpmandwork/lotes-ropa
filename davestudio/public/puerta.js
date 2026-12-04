@@ -102,12 +102,11 @@ async function prepararAvisos(app, fs, u, standalone) {
     if (ios && !standalone) mostrar('Para recibir avisos, añade DAVESTUDIO a tu pantalla de inicio.');
     return;
   }
-  if (!C.vapidKey) return;
   const reg = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
   const messaging = getMessaging(app);
   const guardar = async () => {
     try {
-      const token = await getToken(messaging, { vapidKey: C.vapidKey, serviceWorkerRegistration: reg });
+      const token = await getToken(messaging, C.vapidKey ? { vapidKey: C.vapidKey, serviceWorkerRegistration: reg } : { serviceWorkerRegistration: reg });
       if (token) await setDoc(doc(fs, 'dispositivos', token.slice(-40)),
         { token, uid: u.uid, creado: new Date().toISOString(), equipo: navigator.userAgent.slice(0, 120) });
       pill.hidden = true;
