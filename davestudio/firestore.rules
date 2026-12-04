@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // Solo entran las cuentas cuyo uid está en config/acceso.uids.
+    // Esa lista la escribe solo el administrador (cuenta de servicio), nunca la app.
+    function permitido() {
+      return request.auth != null &&
+        request.auth.uid in get(/databases/$(db)/documents/config/acceso).data.uids;
+    }
+    match /config/{d} {
+      allow read: if permitido();
+      allow write: if false;
+    }
+    match /{col}/{id} {
+      allow read, write: if col != 'config' && permitido();
+    }
+  }
+}

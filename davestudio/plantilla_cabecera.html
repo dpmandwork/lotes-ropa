@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DAVESTUDIO">
+<title>DAVESTUDIO</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/iconos/edificio-192.png">
+<link rel="apple-touch-icon" href="/iconos/edificio-180.png">
+<style>
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;background:#0b1020;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}
+#puerta{position:fixed;inset:0;z-index:99;background:radial-gradient(120% 80% at 50% 0%,#18244a 0%,#0b1020 60%);color:#eef2ff;display:flex;align-items:center;justify-content:center;padding:24px;font-family:Inter,system-ui,sans-serif;text-align:center}
+#puerta .caja{width:100%;max-width:340px}
+#puerta img{width:96px;height:96px;border-radius:22px;box-shadow:0 10px 40px #2f7bff55;margin-bottom:22px}
+#puerta h1{font:800 30px/1.05 Archivo,system-ui,sans-serif;margin:0 0 8px;letter-spacing:-.01em}
+#puerta p{color:#9aa7c7;margin:0 0 22px;line-height:1.45}
+#puerta button{width:100%;padding:15px;border:0;border-radius:12px;background:#2f7bff;color:#fff;font:600 16px system-ui;cursor:pointer}
+#puerta .sec{background:transparent;color:#9aa7c7;margin-top:10px;font-weight:500}
+#puerta code{display:block;background:#121a33;border:1px solid #2f7bff44;border-radius:8px;padding:10px;color:#cfe0ff;word-break:break-all;margin:0 0 16px;font-size:12px}
+#puerta [data-solo]{display:none}
+#puerta[data-modo=login] [data-solo~=login],#puerta[data-modo=noacceso] [data-solo~=noacceso],#puerta[data-modo=cargando] [data-solo~=cargando]{display:block}
+.giro{width:28px;height:28px;border:3px solid #2f7bff44;border-top-color:#2f7bff;border-radius:50%;margin:0 auto 18px;animation:g 1s linear infinite}@keyframes g{to{transform:rotate(1turn)}}
+#avisos{position:fixed;z-index:60;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 12px);margin:auto;max-width:420px;background:#121a33;border:1px solid #2f7bff66;border-radius:14px;padding:12px 14px;color:#eef2ff;font:14px/1.4 Inter,system-ui,sans-serif;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px #0008}
+#avisos span{flex:1}
+#avisos button{border:0;border-radius:10px;padding:8px 12px;font:600 13px system-ui;cursor:pointer}
+#avisosSi{background:#2f7bff;color:#fff}#avisosNo{background:transparent;color:#9aa7c7}
+#toast{position:fixed;z-index:70;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);max-width:min(92vw,440px);background:#1d2742;color:#fff;border:1px solid #2f7bff88;border-radius:12px;padding:12px 16px;font:600 14px/1.4 Inter,system-ui,sans-serif;box-shadow:0 10px 30px #0008}
+</style>
+<script src="/config.js"></script>
+<script type="module" src="/puerta.js"></script>
+</head>
+<body>
+<div id="puerta" data-modo="cargando"><div class="caja">
+ <img src="/iconos/edificio-192.png" alt="">
+ <h1>DAVESTUDIO</h1>
+ <div data-solo="cargando"><div class="giro"></div></div>
+ <p id="pEstado">Cargando…</p>
+ <div data-solo="login"><button id="pEntrar">Entrar con Google</button></div>
+ <div data-solo="noacceso"><p>Si eres David, pásale este código a Claude para darte acceso:</p><code id="pUid"></code><button class="sec" id="pSalir">Entrar con otra cuenta</button></div>
+</div></div>
+<div id="avisos" hidden role="status"><span id="avisosTxt"></span><button id="avisosSi">Activar</button><button id="avisosNo" aria-label="Cerrar">✕</button></div>
+<div id="toast" hidden role="status"></div>
