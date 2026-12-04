@@ -3,7 +3,7 @@ importScripts('/config.js');
 importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
 
-const CACHE = 'davestudio-v1';
+const CACHE = 'davestudio-v2';
 const cfg = self.DS_CONFIG && self.DS_CONFIG.firebase;
 if (cfg && cfg.apiKey) {
   firebase.initializeApp(cfg);
@@ -36,5 +36,5 @@ self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
   if (new URL(r.url).pathname.startsWith('/__/')) return; // rutas internas de Firebase (login)
-  e.respondWith(fetch(r).then(res => { const c = res.clone(); caches.open(CACHE).then(x => x.put(r, c)); return res; }).catch(() => caches.match(r)));
+  e.respondWith(fetch(r, { cache: 'no-cache' }).then(res => { const c = res.clone(); caches.open(CACHE).then(x => x.put(r, c)); return res; }).catch(() => caches.match(r)));
 });
