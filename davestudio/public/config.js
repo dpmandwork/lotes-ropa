@@ -2,7 +2,7 @@
 self.DS_CONFIG = {
   firebase: {
     "apiKey": "AIzaSyAprlsHrdn5Lk5hdYrTNuhqPmF9Ccb95Wg",
-    "authDomain": "davestudio-dpm.firebaseapp.com",
+    "authDomain": "davestudio-dpm.web.app",
     "projectId": "davestudio-dpm",
     "storageBucket": "davestudio-dpm.firebasestorage.app",
     "messagingSenderId": "963331685981",
